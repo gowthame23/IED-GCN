@@ -25,15 +25,36 @@ ied_gcn_project/
   run_experiments.py, compare.py   the code behind the three run files
 ```
 
-## How to run
+## How to run / How to reproduce
 
+### Quick Run
 Open a run file in VS Code and click Run (or from the `ADD_PV` folder:
 `.venv\Scripts\python.exe ied_gcn_project\run_paper.py`). Each model trains 5 seeds on 2 splits.
 Each model takes about 20 minutes. Needs the
 packages in `ied_gcn_project/requirements.txt`; the project's `.venv` already has them.
 
+### Step-by-Step Reproduction
+1. **Environment Setup**:
+   ```bash
+   python -m venv .venv
+   # Windows:
+   .venv\Scripts\activate
+   # Linux/macOS:
+   source .venv/bin/activate
+
+   pip install -r ied_gcn_project/requirements.txt
+   ```
+2. **Data**:
+   The processed factors and sample pixels are already provided in `ied_gcn_project/data/` (`features.npy` of shape 556x1885x16 and `labels.npy` with 1,523 landslide + 1,523 non-landslide points).
+3. **Reproduce Baseline & Variant**:
+   - Paper model: `python ied_gcn_project/run_paper.py` (writes to `results/paper/`)
+   - Our model: `python ied_gcn_project/run_ours.py` (writes to `results/ours/`)
+   - Generate summary comparison: `python ied_gcn_project/run_compare.py` (outputs `results/comparison.md`)
+
 Splits: **random** = the paper's random 70/30 split; **spatial** = whole ~4 km blocks held out, a
 stricter test that the paper does not report.
+
+*Note: All trained results and evaluation metrics in this repository are pre-computed and preserved under `results/`.*
 
 ## The two models
 
