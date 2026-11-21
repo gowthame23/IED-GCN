@@ -1,12 +1,13 @@
-# Virtual environments
+# Python and virtual environments
 .venv/
 venv/
 ENV/
-
-# Python cache
+env/
 __pycache__/
 *.py[cod]
 *$py.class
+.ipynb_checkpoints/
+*.log
 
 # IDE and OS files
 .vscode/
@@ -16,3 +17,14 @@ Thumbs.db
 
 # Project generated scratch
 scratch/
+
+# Local session notes (never push)
+/session.md
+
+# Copyrighted academic paper publications (cited in README, not redistributed)
+ADD_PROJECT.pdf
+Paper_vs_Our_Project.pdf
+*.pdf
+
+# Large binary files over 50MB (pending user confirmation for features.npy: 63.97MB)
+# ied_gcn_project/data/features.npy

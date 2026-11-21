@@ -1,9 +1,10 @@
 # IED-GCN landslide susceptibility: paper model vs our model
 
 Reimplementation of *"IED-GCN: An Internal and External Decoupled Graph Convolutional Network for
-Landslide Susceptibility Assessment"* (Li et al., IEEE TGRS, 2025; `ADD_PROJECT.pdf`), plus a variant
-with two changes of our own. Both models run on the same data, superpixels, splits and settings, so
-the comparison isolates what the changes do.
+Landslide Susceptibility Assessment"* (Li et al., IEEE Transactions on Geoscience and Remote Sensing, 2025).
+
+> [!NOTE]
+> **Citation & Copyright Notice:** The original research paper is cited for academic attribution and context. In compliance with copyright restrictions, the publication PDF is not redistributed in this repository; researchers should consult the original IEEE publication.
 
 This is a **static susceptibility map** (which places are prone to landslides). It does not use live
 data and is not an early-warning system.
