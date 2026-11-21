@@ -28,3 +28,8 @@ Paper_vs_Our_Project.pdf
 
 # Large binary files over 50MB (pending user confirmation for features.npy: 63.97MB)
 # ied_gcn_project/data/features.npy
+
+
+# Copyrighted publication PDFs kept local only
+*.pdf
+*.pptx
