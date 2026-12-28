@@ -31,17 +31,23 @@ ALLOWED_LARGE_FILES = {"ied_gcn_project/data/features.npy": 71303168}
 
 MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024  # 25 MB standard limit
 
+# Git's own storage is not project content (its pack files can be large)
+SKIP_DIR_NAMES = {".git"}
+
 
 def test_repository_hygiene():
     violations = []
 
     # Clean transient in-session caches if created during test runner initialization
     for root, dirs, files in list(os.walk(PROJECT_ROOT, topdown=False)):
+        if SKIP_DIR_NAMES & set(Path(root).relative_to(PROJECT_ROOT).parts):
+            continue
         for d in dirs:
             if d in (".pytest_cache", ".pytest_tmp", "__pycache__"):
                 shutil.rmtree(os.path.join(root, d), ignore_errors=True)
 
     for root, dirs, files in os.walk(PROJECT_ROOT):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIR_NAMES]
         for d in dirs:
             if d in PROHIBITED_DIR_NAMES or d.startswith(".pytest_"):
                 violations.append(
