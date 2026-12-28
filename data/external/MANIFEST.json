@@ -1,0 +1,29 @@
+[
+  {
+    "filename": "ne_110m_admin_0_countries.geojson",
+    "dataset_name": "Natural Earth Admin-0 Country Boundaries (110m)",
+    "source_url": "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson",
+    "license": "Public Domain",
+    "download_date": "2026-11-20",
+    "sha256": "392a03db8aa3ba82c105852655620129b11182b95dfc34ef046827ea7d0e5b8c",
+    "file_size_bytes": 14643641
+  },
+  {
+    "filename": "world_bank_population_2015.json",
+    "dataset_name": "World Bank National Population (Indicator SP.POP.TOTL 2015)",
+    "source_url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?date=2015&format=json",
+    "license": "CC BY-4.0 (World Bank Open Data)",
+    "download_date": "2026-11-20",
+    "sha256": "34c8d7b509e10b240d4347e81bacc2d7db4a17bbb25236c569348e9b729c762a",
+    "file_size_bytes": 28488
+  },
+  {
+    "filename": "usgs_earthquakes_m6_2007_2017.geojson",
+    "dataset_name": "USGS ComCat Global Earthquakes (M >= 6.0, 2007-2017)",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2007-01-01&endtime=2017-12-31&minmagnitude=6.0",
+    "license": "Public Domain (USGS)",
+    "download_date": "2026-11-20",
+    "sha256": "e0101374586224028bbc2651848e0080786514535a30bc52fcebad388fa80088",
+    "file_size_bytes": 1461354
+  }
+]
