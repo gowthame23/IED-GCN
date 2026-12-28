@@ -1,0 +1,15 @@
+category_name,category_key
+complex,1
+creep,2
+debris_flow,3
+earth_flow,4
+lahar,5
+landslide,6
+mudslide,7
+other,8
+riverbank_collapse,9
+rock_fall,10
+snow_avalanche,11
+topple,12
+translational_slide,13
+unknown,14

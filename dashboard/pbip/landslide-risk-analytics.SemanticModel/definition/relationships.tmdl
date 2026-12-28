@@ -1,0 +1,16 @@
+relationship a83c35dd-9125-4245-834c-f9e946c7b5f4
+	fromColumn: fact_landslides.date_key
+	toColumn: dim_date.date_key
+
+relationship ab251d81-e87b-4d73-a817-5f4f63aa0aeb
+	fromColumn: fact_landslides.country_key
+	toColumn: dim_country.country_key
+
+relationship 1788e87f-47da-4c44-b70a-7cc17a6984c3
+	fromColumn: fact_landslides.trigger_key
+	toColumn: dim_trigger.trigger_key
+
+relationship 073fc013-ab1d-4388-ab3f-85a6a871a646
+	fromColumn: fact_landslides.category_key
+	toColumn: dim_category.category_key
+

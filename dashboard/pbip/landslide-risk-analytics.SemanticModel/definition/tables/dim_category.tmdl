@@ -1,0 +1,25 @@
+table dim_category
+	lineageTag: dc7906af-40f4-4196-b340-620c7224aec7
+
+	column category_name
+		dataType: string
+		lineageTag: 999ad831-1d8b-45a0-8fcc-65f7f2544db1
+		summarizeBy: none
+		sourceColumn: category_name
+
+	column category_key
+		dataType: int64
+		lineageTag: 71a2478e-468c-44a9-ac09-4c313a846db5
+		summarizeBy: none
+		sourceColumn: category_key
+
+	partition dim_category = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_category.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"category_key", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}})
+				in
+				    Typed
+

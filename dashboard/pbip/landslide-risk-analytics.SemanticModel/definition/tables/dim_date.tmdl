@@ -1,0 +1,71 @@
+table dim_date
+	lineageTag: 43d5bf42-f1b9-426f-8ae0-b0ec61ebeadf
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		lineageTag: a9f03a47-edc7-45c9-907f-983ac846bc31
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: a9c45878-2fa9-4122-9e0a-e2b710152a68
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column year
+		dataType: int64
+		lineageTag: 5628705f-34d7-40c6-8402-51b6b2dd2eee
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		lineageTag: 9772dc6c-c51d-42a1-85a1-23d2a423a42c
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		dataType: int64
+		lineageTag: aedadc0f-fbda-46dd-aa7b-1b1c64b4e4de
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		lineageTag: c1fb9382-0cf0-4f14-b65e-96629e87fd20
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+	column day
+		dataType: int64
+		lineageTag: 23fd330d-37cf-4ad4-9bcd-d217b89b986e
+		summarizeBy: none
+		sourceColumn: day
+
+	column day_of_week
+		dataType: string
+		lineageTag: aa4034ca-9251-4e68-bd77-e8c8ab43619c
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	column is_weekend
+		dataType: int64
+		lineageTag: cfb21496-b364-4864-a95a-a483849cb26e
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"date_key", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"full_date", each try Date.FromText(_, [Culture="en-US"]) otherwise null, type nullable date}, {"year", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"quarter", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"month", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"day", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"is_weekend", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}})
+				in
+				    Typed
+

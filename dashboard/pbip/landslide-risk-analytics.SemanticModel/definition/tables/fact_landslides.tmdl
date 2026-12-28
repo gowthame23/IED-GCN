@@ -1,0 +1,170 @@
+table fact_landslides
+	lineageTag: e7a5ace6-af6c-43f4-918c-658c4bccb474
+
+	measure Events = COUNTROWS ( fact_landslides )
+		formatString: #,0
+		lineageTag: d39cc43c-b9bb-4dc9-8358-19fa81e1293c
+
+	measure Fatalities = SUM ( fact_landslides[fatality_count] )
+		formatString: #,0
+		lineageTag: 1a94e5c3-8abb-4e17-bbef-597af5c9a579
+
+	measure Injuries = SUM ( fact_landslides[injury_count] )
+		formatString: #,0
+		lineageTag: 25afc13d-b4e7-49b7-9b51-9415e0a42b27
+
+	measure 'Fatal Events' = CALCULATE ( [Events], fact_landslides[fatality_count] > 0 )
+		formatString: #,0
+		lineageTag: 7e079d5a-a723-4fe7-8e29-7743cdbe82f7
+
+	measure 'Fatal Event Rate' = DIVIDE ( [Fatal Events], [Events] )
+		formatString: 0.0%
+		lineageTag: f6e93d65-24c9-4bb8-8e1c-850c0d7e18af
+
+	measure 'Fatalities per Event' = DIVIDE ( [Fatalities], [Events] )
+		formatString: #,0.00
+		lineageTag: 7ee28fd2-76e8-4e9c-8439-9fd369b8db84
+
+	measure 'Events With Reported Fatality Field' = CALCULATE ( [Events], FILTER ( fact_landslides, NOT ISBLANK ( fact_landslides[fatality_count] ) ) )
+		formatString: #,0
+		lineageTag: faac0b3b-48e8-4e16-a28f-a1d86301139f
+
+	measure 'Share of Events' = DIVIDE ( [Events], CALCULATE ( [Events], ALL ( dim_country ) ) )
+		formatString: 0.0%
+		lineageTag: 7bc745c4-2b6f-436f-a21e-e63622419b01
+
+	measure 'Share of Fatalities' = DIVIDE ( [Fatalities], CALCULATE ( [Fatalities], ALL ( dim_country ) ) )
+		formatString: 0.0%
+		lineageTag: a9251bfb-a69b-4f6e-9b83-8a5fa7161488
+
+	measure 'Southern Hemisphere Share' = DIVIDE ( CALCULATE ( [Events], fact_landslides[is_southern_hemisphere] = 1 ), [Events] )
+		formatString: 0.0%
+		lineageTag: 8959d7ba-d65c-4381-b5b3-612bb06ea3ff
+
+	measure 'Quake Linked Events' = CALCULATE ( [Events], fact_landslides[quake_linked_flag] = 1 )
+		formatString: #,0
+		lineageTag: 882531a3-5dd1-4ca6-b369-768bf19009a3
+
+	measure 'High Precision Events' = CALCULATE ( [Events], fact_landslides[location_accuracy] IN { "exact", "1km", "5km", "10km" } )
+		formatString: #,0
+		lineageTag: 11592f32-b8c3-46d8-a348-6812926ebb99
+
+	column event_id
+		dataType: int64
+		lineageTag: 9f9ae099-6e43-4af8-b928-85f169a05ae0
+		summarizeBy: none
+		sourceColumn: event_id
+
+	column event_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ef6dc87b-b244-4706-a4e2-57a1bb4b1fc0
+		summarizeBy: none
+		sourceColumn: event_date
+
+	column assigned_country
+		dataType: string
+		lineageTag: 4ee185e4-d198-459f-9677-b9f940bf22f5
+		summarizeBy: none
+		sourceColumn: assigned_country
+
+	column landslide_trigger
+		dataType: string
+		lineageTag: ffa62fbc-6277-444e-8832-e070f3e34bb2
+		summarizeBy: none
+		sourceColumn: landslide_trigger
+
+	column landslide_category
+		dataType: string
+		lineageTag: 790bf71f-01fe-48ff-b942-6a5fc88b40b0
+		summarizeBy: none
+		sourceColumn: landslide_category
+
+	column landslide_size
+		dataType: string
+		lineageTag: 341c2bd8-3247-427f-9582-dba34d820523
+		summarizeBy: none
+		sourceColumn: landslide_size
+
+	column latitude
+		dataType: double
+		lineageTag: 357cc72d-fea5-4743-b10b-5d36490ea6bd
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		lineageTag: d7c40318-8dd0-427e-9ce0-c05ce8de9c18
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column location_accuracy
+		dataType: string
+		lineageTag: ec57120e-e58f-4d96-88fe-0f7d5b023d68
+		summarizeBy: none
+		sourceColumn: location_accuracy
+
+	column fatality_count
+		dataType: double
+		lineageTag: ccfaf02a-507d-4ef2-9336-c2c2403a872a
+		summarizeBy: none
+		sourceColumn: fatality_count
+
+	column injury_count
+		dataType: double
+		lineageTag: acd6b430-8b86-4fcf-a196-85a9eb410430
+		summarizeBy: none
+		sourceColumn: injury_count
+
+	column hemisphere_aware_season
+		dataType: string
+		lineageTag: b97ccecb-6e44-4e12-83a4-33f585d09740
+		summarizeBy: none
+		sourceColumn: hemisphere_aware_season
+
+	column is_southern_hemisphere
+		dataType: int64
+		lineageTag: 9404d6dd-866e-4805-bfba-877c2f715ad4
+		summarizeBy: none
+		sourceColumn: is_southern_hemisphere
+
+	column quake_linked_flag
+		dataType: int64
+		lineageTag: e0cb6f48-7b27-4199-8da5-754135b5dbfa
+		summarizeBy: none
+		sourceColumn: quake_linked_flag
+
+	column date_key
+		dataType: int64
+		lineageTag: c050af99-b5c5-4fa2-90c9-acbffd15045a
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column country_key
+		dataType: int64
+		lineageTag: f02e5134-824e-4360-9d42-708347ad3c5b
+		summarizeBy: none
+		sourceColumn: country_key
+
+	column trigger_key
+		dataType: double
+		lineageTag: badf0115-a27f-49af-966c-7ec931f92fe4
+		summarizeBy: none
+		sourceColumn: trigger_key
+
+	column category_key
+		dataType: double
+		lineageTag: 2317ed0a-013d-47d6-ba53-e5db1353ef2c
+		summarizeBy: none
+		sourceColumn: category_key
+
+	partition fact_landslides = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_landslides.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumns(Promoted, {{"event_id", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"event_date", each try DateTime.FromText(_, [Culture="en-US"]) otherwise null, type nullable datetime}, {"latitude", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"longitude", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"fatality_count", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"injury_count", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"is_southern_hemisphere", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"quake_linked_flag", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"date_key", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"country_key", each try Int64.From(Number.FromText(_, "en-US")) otherwise null, Int64.Type}, {"trigger_key", each try Number.FromText(_, "en-US") otherwise null, type nullable number}, {"category_key", each try Number.FromText(_, "en-US") otherwise null, type nullable number}})
+				in
+				    Typed
+
