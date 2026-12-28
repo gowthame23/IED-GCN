@@ -7,7 +7,18 @@ __pycache__/
 *.py[cod]
 *$py.class
 .ipynb_checkpoints/
+.pytest_cache/
+.pytest_tmp/
+*.db
+*.db-shm
+*.db-wal
 *.log
+data/analytical/
+data/interim/
+data/validated/
+dashboard/bi_exports/fact_*.csv
+reports/RUN_LOG.md
+dashboard/USER_TODO.md
 
 # IDE and OS files
 .vscode/
@@ -29,7 +40,5 @@ Paper_vs_Our_Project.pdf
 # Large binary files over 50MB (pending user confirmation for features.npy: 63.97MB)
 # ied_gcn_project/data/features.npy
 
-
 # Copyrighted publication PDFs kept local only
-*.pdf
 *.pptx
