@@ -1,4 +1,4 @@
-# For the statistics, the notebook and the tests (no torch needed).
+# For the statistics, the notebook, the website and the tests (no torch needed).
 # Training the models uses requirements.txt instead.
 numpy==2.5.5
 scipy==1.18.1
@@ -8,3 +8,6 @@ matplotlib==3.11.2
 nbconvert==7.17.2
 ipykernel==7.4.0
 pytest==9.2.0
+# The website (app/) and its tests
+streamlit==1.69.0
+plotly==7.3.0

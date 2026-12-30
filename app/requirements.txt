@@ -1,0 +1,7 @@
+# What the website needs (Streamlit Community Cloud reads this file). No torch.
+streamlit==1.69.0
+plotly==7.3.0
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1

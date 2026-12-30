@@ -8,6 +8,16 @@ I re-built a published deep learning model for landslide risk maps in PyTorch, m
 
 My separate data analysis of NASA's landslide records is in its own repo: [gowthame23/landslide-analysis](https://github.com/gowthame23/landslide-analysis).
 
+## Website
+
+**Live site:** https://ied-gcn-gowtham.streamlit.app (no login)
+
+- **Findings:** the risk maps, the score of every run, the t-test in plain words, and which map layers matter most.
+- **Try a map:** draw a risk map for the study area, or upload your own 16-layer map (`.npy`, with optional labels) and get its risk map, a score if you add labels, and downloads. Training the graph network takes far too long for a free web server, so this page uses the study's simple model (logistic regression). Nothing you upload is saved.
+- **How it works:** the idea of IED-GCN, my two changes, and the data caveats.
+
+The site is in `app/` (Streamlit). Run it with `streamlit run app/streamlit_app.py`; it opens in your browser.
+
 ## The idea in plain words
 
 A landslide risk map colours every part of an area from "very low" to "very high" risk. The model looks at 16 layers of map information for each spot (slope, height, rainfall, rock type, land use, distance to rivers and roads, and so on) and learns from places where landslides already happened.
@@ -73,7 +83,8 @@ It is **not** the paper's exact dataset, and who provided the files was not reco
 | `analysis/significance.py` | The statistics: t-tests, equivalence test, smallest detectable gap |
 | `notebooks/` | The comparison notebook and the script that writes it |
 | `results/` | Every run's scores, the risk maps and the comparison tables |
-| `tests/` | Checks that the saved results, the statistics and the notebook agree |
+| `app/` | The website: findings, try a map, how it works |
+| `tests/` | Checks that the saved results, the statistics, the notebook and the website agree |
 
 ## Run it
 
@@ -87,6 +98,7 @@ py -3.12 -m venv ..\ied-venv
 pip install -r requirements-analysis.txt
 python analysis/significance.py
 python -m pytest tests -v
+streamlit run app/streamlit_app.py
 ```
 
 **Re-train the models (CPU is enough, but it takes a while):**
