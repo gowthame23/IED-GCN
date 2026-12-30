@@ -1,3 +1,0 @@
-expression DataFolder = "C:\path\to\landslide\dashboard\bi_exports" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: 1be9f6eb-8746-4771-ad71-28c8ac857e7b
-

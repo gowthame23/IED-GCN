@@ -1,91 +1,107 @@
-# Landslide Risk Analysis
+# IED-GCN: landslide risk maps, re-built and tested
 
-Two pieces of work on landslides:
+A research project done with Prof. Arun P.V. at IIIT Sri City (Jan to Apr 2026).
 
-1. **Data analysis** of NASA's global landslide records (11,033 real events, 1988 to 2017). Where do landslides happen, when, what triggers them, and how good is the data?
-2. **A research re-run** of IED-GCN, a published deep learning model for landslide risk maps, done with Prof. Arun P.V. at IIIT Sri City.
+I re-built a published deep learning model for landslide risk maps in PyTorch, made my own variant of it, and tested whether my variant is really better.
 
-The full method details are in [docs/METHODS.md](docs/METHODS.md).
+**Paper:** Li et al., *IED-GCN: An Internal and External Decoupled Graph Convolutional Network for Landslide Susceptibility Assessment*, IEEE Transactions on Geoscience and Remote Sensing, vol. 63, 2025. IED-GCN is their model, not mine.
 
-## Screenshots
+My separate data analysis of NASA's landslide records is in its own repo: [gowthame23/landslide-analysis](https://github.com/gowthame23/landslide-analysis).
 
-The dashboards open straight from your computer: `dashboard/index.html` and the two map files next to it.
+## The idea in plain words
 
-| Overview | Reporting bias | Model check |
-| :---: | :---: | :---: |
-| ![Overview](docs/screenshots/dashboard_overview.png) | ![Reporting bias](docs/screenshots/reporting_bias_gini.png) | ![Model check](docs/screenshots/model_evaluation.png) |
+A landslide risk map colours every part of an area from "very low" to "very high" risk. The model looks at 16 layers of map information for each spot (slope, height, rainfall, rock type, land use, distance to rivers and roads, and so on) and learns from places where landslides already happened.
 
-## What it does
+IED-GCN groups neighbouring pixels into small patches (superpixels) and links the patches into a graph, so each patch can learn from its neighbours. The graph network then predicts the risk of each patch.
 
-- **Checks data quality** with 8 rules. It found 307 near-duplicate records and 2,849 events with only a rough location.
-- **Fills in missing countries** (1,527 of them) by checking which country's border each point falls inside. Tested on rows where the country was known, this was right 99.7% of the time.
-- **Runs statistics:** season patterns (with seasons flipped for the southern half of the world), when the reporting changed over time, and which triggers are deadliest.
-- **Builds a small SQL database** with 5 SQL reports.
-- **Makes dashboards:** an HTML dashboard, two maps, and Power BI and Tableau files.
-- **Predicts deadly events** and **checks the IED-GCN results** with proper statistics.
+| Risk map: paper version | Risk map: my variant |
+| :---: | :---: |
+| ![Paper model risk map](results/paper/susceptibility_map_spatial.png) | ![My variant risk map](results/ours/susceptibility_map_spatial.png) |
 
-## How it's built
+## What I did
 
-| Part | Tools |
+1. **Re-built the paper's model** in PyTorch from the paper's description (`paper_model.py`).
+2. **Made a variant** (`ours_model.py`) with two changes:
+   - Rock type, land use and aspect are categories, not numbers, so I one-hot encode them. Otherwise "rock type 3" would count as three times "rock type 1".
+   - The map's risk classes are cut on the logit scale. On raw probabilities almost every patch sits near 0 or 1, which leaves the middle classes nearly empty.
+3. **Trained both 5 times each** (5 seeds) on two kinds of split:
+   - **random:** a random 70/30 split of the pixels;
+   - **spatial:** whole areas held out for testing, which is the fairer test.
+4. **Added simple baselines** (logistic regression and random forest on the raw 16 layers) to see how hard the task really is.
+5. **Tested the gap with statistics** (`analysis/significance.py`): a paired t-test, an equivalence test and the smallest gap 5 runs could detect.
+
+## Results (held-out areas, 5 runs each)
+
+| Model | Kappa (mean ± sd) | AUC |
+| --- | --- | --- |
+| Paper version | 0.9691 ± 0.0309 | 0.99909 |
+| My variant | 0.9777 ± 0.0123 | 0.99968 |
+| Logistic regression | 0.9238 | 0.9949 |
+| Random forest | 0.9408 | 0.9993 |
+
+Kappa measures how often the predicted class matches the real one, after removing matches you would get by chance (1 = perfect). Here ± is the sample standard deviation; the tables in `results/*.md` use the population version, so their ± is slightly smaller.
+
+**Is my variant really better? I can't claim that.**
+
+- The gap is +0.0086 kappa, mostly from one weak run (seed 0) of the paper version.
+- A paired t-test gives **p = 0.41**, so the gap could easily be luck.
+- An equivalence test (within ±0.02) gives p = 0.24, so I can't call them equal either.
+- With 5 runs, only gaps above about 0.055 could be detected. More runs would be needed.
+
+**Other lessons:**
+
+- **Random splits flatter every model.** Moving from a random split to held-out areas lowers kappa by 0.020 (paper version) and 0.012 (my variant). Nearby pixels look alike, so a random split puts near-copies in both train and test.
+- **Simple models already do well on this map.** A random forest reaches kappa 0.94, so this data can't show much benefit from a graph network.
+
+The full numbers are in `results/comparison.md` and `results/significance.json`, and the notebook `notebooks/model_comparison.ipynb` walks through them step by step.
+
+## The data
+
+A 556 x 1885 grid (28.5 m cells) with 16 layers per cell, plus landslide labels (`data/`). The grid covers the Zigui-Badong area of the Three Gorges Reservoir in Hubei, China: the same study area as the paper.
+
+It is **not** the paper's exact dataset, and who provided the files was not recorded. So my numbers are not directly comparable with the paper's published ones. See [data/README.md](data/README.md).
+
+## What's where
+
+| Path | What it is |
 | --- | --- |
-| Data and stats | Python, pandas, NumPy, SciPy |
-| Maps | GeoPandas, Shapely, Folium |
-| Models | scikit-learn, PyTorch (IED-GCN) |
-| Database | SQLite and SQL |
-| Dashboards | Plotly, Power BI, Tableau |
-| Tests | pytest |
-
-```mermaid
-flowchart LR
-    Raw["NASA data"] --> Clean["Clean and check"]
-    Clean --> DB["SQLite"]
-    DB --> Stats["SQL and statistics"]
-    DB --> Models["Models"]
-    Stats --> Dash["Dashboards"]
-    Models --> Dash
-```
-
-A few choices worth explaining:
-
-- **Test on new areas, not random pixels.** With a random split, the test pixels sit right next to the training pixels, so the model looks almost perfect (kappa about 0.99). Holding out whole areas gives a fairer score.
-- **Don't pick a winner from noise.** With only 5 runs per model, a small gap between two models can be luck. So a paired t-test and an equivalence test check whether the gap is real.
-- **Check when reporting changed before reading trends.** The records jump in late 2006 because reporting changed, not because the climate did. Trend results use 2010 to 2017 only.
-- **"Unknown deaths" is not "zero deaths".** Missing death counts are kept apart from real zeros.
-
-## What I found
-
-Each result comes with its catch:
-
-- **The data is very uneven.** The US has 33% of the recorded events but only 0.3% of the deaths. India has 14% of the events and 23% of the deaths. *Catch:* this shows who records landslides (US road agencies log a lot), not only where they happen.
-- **Landslides peak in late July** outside the US, in the monsoon season. *Catch:* about a quarter of the locations are rough.
-- **Deadly events can be predicted for future years.** Trained on data up to 2015 and tested on 2016 to 2017, a random forest scored ROC-AUC 0.84, against 0.57 for a simple rule. *Catch:* events with no death count were left out.
-- **Rain-triggered landslides kill more on average** (3.2 vs 1.2 deaths), but the effect is small. A few disasters, like Kedarnath in 2013, pull the averages up.
-- **IED-GCN: my variant vs the paper's model.** On held-out areas the scores were kappa 0.978 vs 0.969. The t-test (p = 0.41) shows this gap could be luck. Simple models (random forest, logistic regression) already score very high on this map, so the deep model adds little here.
+| `common.py` | Shared code: superpixels, graph building, training loop, metrics, map classes |
+| `paper_model.py` | The paper's model, as I re-built it |
+| `ours_model.py` | My variant |
+| `run_experiments.py` | Trains a model for 5 seeds on both splits and saves the results |
+| `run_paper.py`, `run_ours.py`, `run_compare.py` | One-click runs: train each model, then build `results/comparison.md` |
+| `analysis/significance.py` | The statistics: t-tests, equivalence test, smallest detectable gap |
+| `notebooks/` | The comparison notebook and the script that writes it |
+| `results/` | Every run's scores, the risk maps and the comparison tables |
+| `tests/` | Checks that the saved results, the statistics and the notebook agree |
 
 ## Run it
 
 You need Python 3.12.
 
+**Check the results and statistics (no GPU, a few seconds):**
+
 ```powershell
-py -3.12 -m venv ..\landslide-venv
-..\landslide-venv\Scripts\Activate.ps1
-pip install -r requirements-analytics.txt
-python run_all.py
-python -m pytest tests_analytics -v
+py -3.12 -m venv ..\ied-venv
+..\ied-venv\Scripts\Activate.ps1
+pip install -r requirements-analysis.txt
+python analysis/significance.py
+python -m pytest tests -v
 ```
 
-`run_all.py` runs everything: cleaning, the database, statistics, models, dashboards and notebooks. Last run: it finished with no errors, and all 8 tests passed.
+**Re-train the models (CPU is enough, but it takes a while):**
 
-## Data and credit
-
-- **Landslide events:** NASA Global Landslide Catalog. This is real data, and public domain. See [data/SOURCE.md](data/SOURCE.md).
-- **Map borders and earthquakes:** Natural Earth and USGS (both public domain).
-- **IED-GCN is not my model.** It comes from Li et al., *IED-GCN: An Internal and External Decoupled Graph Convolutional Network for Landslide Susceptibility Assessment*, IEEE Transactions on Geoscience and Remote Sensing, 2025. I re-built it in PyTorch (`ied_gcn_project/paper_model.py`), made one variant (`ours_model.py`), and tested both.
-- The map data used for IED-GCN (`ied_gcn_project/data/`) is **not** the paper's original dataset, and its original source wasn't recorded.
+```powershell
+pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python run_paper.py
+python run_ours.py
+python run_compare.py
+```
 
 ## Timeline
 
-- **Jan to Apr 2026:** IED-GCN research with Prof. Arun P.V. (my only project at the time).
+- **Jan to Apr 2026:** the research with Prof. Arun P.V. (my only project at the time).
 - **May 2026:** research code put on GitHub.
-- **Oct to Nov 2026:** cleaned up the model code and added how-to-reproduce notes. On GitHub with its dates.
-- **Late Nov to Dec 2026:** the NASA data analysis, database and dashboards. I did this on my laptop and pushed it to GitHub on 28 Dec, split into commits by topic.
+- **Oct to Nov 2026:** cleaned up the model code and added how-to-reproduce notes.
+- **28 Dec 2026:** my NASA landslide data analysis was added to this repo.
+- **30 Dec 2026:** that analysis moved to its own repo ([landslide-analysis](https://github.com/gowthame23/landslide-analysis)), and this repo went back to being only the research. The statistics that compare the two models moved here as `analysis/significance.py`.

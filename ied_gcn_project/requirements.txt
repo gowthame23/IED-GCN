@@ -1,9 +1,0 @@
-# IED-GCN experiments (Python 3.12). Versions verified on 2026-12-14: re-running
-# `python run_experiments.py ours --job --split spatial --seed 0` reproduced
-# results/ours/run_spatial_s0.json exactly (AUC 0.99935, kappa 0.96086).
-# CPU-only torch is enough:  pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.15.0
-numpy==2.5.5
-scikit-image==0.26.0
-scikit-learn==1.10.0
-matplotlib==3.11.2

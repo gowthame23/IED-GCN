@@ -1,8 +1,0 @@
-{
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
-  "name": "triggers_lethality",
-  "displayName": "Triggers and Lethality",
-  "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
-}

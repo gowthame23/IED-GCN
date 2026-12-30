@@ -1,0 +1,83 @@
+{
+  "n_seeds": 5,
+  "paper_spatial_kappa": {
+    "mean": 0.9691,
+    "std": 0.0309
+  },
+  "ours_spatial_kappa": {
+    "mean": 0.9777,
+    "std": 0.0123
+  },
+  "spatial_kappa_diff": 0.0086,
+  "paired_ttest": {
+    "statistic": 0.93,
+    "p_value": 0.405
+  },
+  "welch_ttest": {
+    "statistic": 0.5765,
+    "p_value": 0.5882
+  },
+  "tost_equivalence": {
+    "equivalence_margin_delta": 0.02,
+    "p_value": 0.2429,
+    "is_equivalent": false
+  },
+  "minimum_detectable_effect_mde": 0.0553,
+  "paper_spatial_auc": {
+    "mean": 0.99909,
+    "bootstrap_ci_95": [
+      0.99823,
+      0.99974
+    ]
+  },
+  "ours_spatial_auc": {
+    "mean": 0.99968,
+    "bootstrap_ci_95": [
+      0.99949,
+      0.99987
+    ]
+  },
+  "spatial_performance_drop_kappa": {
+    "paper_model_drop": 0.0203,
+    "ours_model_drop": 0.0117
+  },
+  "reference_classical_baselines": {
+    "logistic_regression_random": {
+      "auc": 0.9981,
+      "kappa": 0.9606
+    },
+    "random_forest_random": {
+      "auc": 1.0,
+      "kappa": 0.9917
+    },
+    "logistic_regression_spatial": {
+      "auc": 0.9949,
+      "kappa": 0.9238
+    },
+    "random_forest_spatial": {
+      "auc": 0.9993,
+      "kappa": 0.9408
+    }
+  },
+  "reference_model_feature_importance": {
+    "_note": "Reference logistic regression on the raw factor raster (labelled cells only, 70/30 random split); permutation importance = drop in held-out ROC-AUC. Not the paper's or our GCN model.",
+    "_n_labelled_cells": 3046,
+    "_heldout_auc": 0.9982,
+    "factor_02": 0.0634,
+    "factor_12": 0.045,
+    "factor_09": 0.0279,
+    "factor_15": 0.0047,
+    "factor_05": 0.0036,
+    "factor_03": 0.0012,
+    "factor_16": 0.0011,
+    "factor_01": 0.001,
+    "factor_13": 0.0004,
+    "factor_04": 0.0004,
+    "factor_11": 0.0002,
+    "factor_07": 0.0,
+    "factor_08": 0.0,
+    "factor_14": -0.0,
+    "factor_10": -0.0001,
+    "factor_06": -0.0002
+  }
+}

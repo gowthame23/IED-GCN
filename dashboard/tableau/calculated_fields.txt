@@ -1,9 +1,0 @@
-// Tableau calculated fields (landslide-risk-analytics)
-Events:                COUNT([event_id])
-Fatalities:            SUM([fatality_count])
-Fatal Event Rate:      SUM(IF [fatality_count] > 0 THEN 1 ELSE 0 END) / COUNT([event_id])
-Fatalities per Event:  SUM([fatality_count]) / COUNT([event_id])
-Share of Events:       COUNT([event_id]) / TOTAL(COUNT([event_id]))
-Share of Fatalities:   SUM([fatality_count]) / TOTAL(SUM([fatality_count]))
-Southern Hemisphere:   SUM(IF [is_southern_hemisphere] = 1 THEN 1 ELSE 0 END) / COUNT([event_id])
-Join: fact_landslides to dim_country, dim_trigger, dim_category, dim_date on the *_key columns.
