@@ -18,7 +18,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 st.set_page_config(page_title="IED-GCN landslide risk maps", page_icon="🗺️", layout="wide")
 
+from style import apply_style  # noqa: E402
 from views import GITHUB, page_findings, page_method, page_try  # noqa: E402
+
+apply_style("#0f766e", "#2563eb", "#7c3aed")
 
 pages = [
     st.Page(page_findings, title="Findings", icon="📊", default=True),

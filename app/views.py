@@ -13,6 +13,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from style import hero, tag  # noqa: E402
 from maps import (  # noqa: E402
     CLASS_COLORS,
     CLASS_NAMES,
@@ -103,21 +104,23 @@ def legend_html() -> str:
 def page_findings():
     s = significance()
     r = runs()
-    st.title("Can a newer model draw better landslide risk maps?")
-    st.markdown(
-        "A landslide **risk map** colours every part of an area from *very low* to *very high* risk. "
-        "I rebuilt a published deep learning model for these maps (**IED-GCN**) in PyTorch, made my own variant "
-        "of it, and tested honestly whether my variant is better. Research done with **Prof. Arun P.V.** at "
-        "IIIT Sri City (Jan to Apr 2026)."
-    )
-    st.caption(f"Paper: {PAPER}. IED-GCN is their model, not mine.")
+    with hero():
+        tag("RESEARCH · IIIT SRI CITY · JAN-APR 2026")
+        st.title("Can a newer model draw better landslide risk maps?")
+        st.markdown(
+            "A landslide **risk map** colours every part of an area from *very low* to *very high* risk. "
+            "I rebuilt a published deep learning model for these maps (**IED-GCN**) in PyTorch, made my own variant "
+            "of it, and tested honestly whether my variant is better. Research done with **Prof. Arun P.V.** at "
+            "IIIT Sri City (Jan to Apr 2026)."
+        )
+        st.caption(f"Paper: {PAPER}. IED-GCN is their model, not mine.")
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("My variant (kappa)", f"{s['ours_spatial_kappa']['mean']:.3f}", help="1.0 = perfect agreement")
-    c2.metric("Paper's model (kappa)", f"{s['paper_spatial_kappa']['mean']:.3f}")
-    c3.metric("Is the gap real? (t-test p)", f"{s['paired_ttest']['p_value']:.2f}",
-              help="Below 0.05 would mean a real difference. 0.41 means it could easily be luck.")
-    c4.metric("Runs per model", f"{s['n_seeds']}")
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("My variant (kappa)", f"{s['ours_spatial_kappa']['mean']:.3f}", help="1.0 = perfect agreement")
+        c2.metric("Paper's model (kappa)", f"{s['paper_spatial_kappa']['mean']:.3f}")
+        c3.metric("Is the gap real? (t-test p)", f"{s['paired_ttest']['p_value']:.2f}",
+                  help="Below 0.05 would mean a real difference. 0.41 means it could easily be luck.")
+        c4.metric("Runs per model", f"{s['n_seeds']}")
 
     st.divider()
     st.subheader("The risk maps")
@@ -213,13 +216,15 @@ def page_findings():
 # ---------- page 2: try a map ----------
 
 def page_try():
-    st.title("Try a map")
-    st.markdown(
-        "Draw a landslide risk map with a model. Training the graph network takes a long time, far too long for a "
-        "free web server, so this page uses the **simple model from the study**: a logistic regression trained on "
-        "every labelled spot of the study map. On the fair test it scored kappa 0.92, against 0.97-0.98 for the "
-        "graph networks."
-    )
+    with hero():
+        tag("DRAW A RISK MAP · NOTHING IS SAVED")
+        st.title("Try a map")
+        st.markdown(
+            "Draw a landslide risk map with a model. Training the graph network takes a long time, far too long for a "
+            "free web server, so this page uses the **simple model from the study**: a logistic regression trained on "
+            "every labelled spot of the study map. On the fair test it scored kappa 0.92, against 0.97-0.98 for the "
+            "graph networks."
+        )
     choice = st.radio("Which map?", ["The study map (Three Gorges, China)", "Upload my own map"], horizontal=True)
 
     if choice.startswith("The study map"):
@@ -302,7 +307,9 @@ def show_results(prob, valid, cls, labels, what):
 
 def page_method():
     s = significance()
-    st.title("How it works")
+    with hero():
+        tag("PLAIN-WORDS EXPLAINER")
+        st.title("How it works")
     st.subheader("The idea of IED-GCN, in plain words")
     st.markdown(
         "1. **Patches instead of pixels.** Neighbouring pixels that look alike are grouped into small patches "
