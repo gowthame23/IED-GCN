@@ -80,6 +80,7 @@ It is **not** the paper's exact dataset, and who provided the files was not reco
 | `ours_model.py` | My variant |
 | `run_experiments.py` | Trains a model for 5 seeds on both splits and saves the results |
 | `run_paper.py`, `run_ours.py`, `run_compare.py` | One-click runs: train each model, then build `results/comparison.md` |
+| `compare.py` | Builds `results/comparison.md` from the saved runs (`run_compare.py` calls it) |
 | `analysis/significance.py` | The statistics: t-tests, equivalence test, smallest detectable gap |
 | `notebooks/` | The comparison notebook and the script that writes it |
 | `results/` | Every run's scores, the risk maps and the comparison tables |
