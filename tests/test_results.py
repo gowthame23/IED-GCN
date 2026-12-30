@@ -6,6 +6,7 @@ recompute the statistics from them.
 
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -60,18 +61,37 @@ def test_notebook_ran_without_errors():
         assert all(o.get("output_type") != "error" for o in outputs), f"code cell {i} raised an error"
 
 
+def _files_git_would_commit():
+    """Tracked files plus new files that .gitignore does not exclude, or None without git."""
+    try:
+        out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return [line for line in out.splitlines() if line and (ROOT / line).is_file()]
+
+
 def test_no_stray_large_or_cache_files():
+    """Nothing that would be committed is a cache folder or a file over 25 MB.
+
+    Caches that .gitignore excludes (for example tests/__pycache__, which Python writes
+    while importing this file) are fine: git never commits them.
+    """
     allowed_large = {"data/features.npy"}
     limit = 25 * 1024 * 1024
+    cache_dirs = {"__pycache__", "node_modules", ".ipynb_checkpoints", ".pytest_cache"}
+    files = _files_git_would_commit()
+    if files is None:  # no git (e.g. a zip download): walk the folder, skipping ignored caches
+        files = []
+        for root, dirs, names in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d != ".git" and d not in cache_dirs and d != ".venv"]
+            files += [str(Path(root, n).relative_to(ROOT)) for n in names]
     problems = []
-    for root, dirs, files in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d != ".git"]
-        for d in dirs:
-            if d in ("__pycache__", "node_modules", ".ipynb_checkpoints"):
-                problems.append(f"{Path(root, d).relative_to(ROOT)}")
-        for f in files:
-            p = Path(root, f)
-            rel = str(p.relative_to(ROOT)).replace("\\", "/")
-            if p.stat().st_size > limit and rel not in allowed_large:
-                problems.append(f"{rel} is {p.stat().st_size // (1024 * 1024)} MB")
+    for rel in files:
+        rel = rel.replace("\\", "/")
+        if cache_dirs & set(rel.split("/")[:-1]):
+            problems.append(f"{rel} is inside a cache folder")
+        size = (ROOT / rel).stat().st_size
+        if size > limit and rel not in allowed_large:
+            problems.append(f"{rel} is {size / (1024 * 1024):.1f} MB (limit 25 MB)")
     assert not problems, problems
